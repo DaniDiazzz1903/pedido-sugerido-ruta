@@ -1,0 +1,44 @@
+"""Comando para ver el pedido sugerido: python -m pedidos historial.json"""
+import json
+import sys
+from pathlib import Path
+
+from pedidos.sugerido import sugerir_pedido
+
+USO = "Uso: python -m pedidos <historial.json>"
+SIN_HISTORIAL = "Tienda sin historial: tome el pedido a mano"
+
+
+def main(argumentos: list[str]) -> int:
+    """Lee el historial de una tienda en JSON y muestra el pedido sugerido.
+
+    El archivo es una lista de visitas, de la más vieja a la más reciente, por
+    ejemplo [{"A01": 3}, {"A01": 2}]. Muestra una línea «sku: cantidad» por producto.
+
+    Args:
+        argumentos: lo que se escribió después de "python -m pedidos". Debe ser
+            una sola ruta de archivo.
+
+    Returns:
+        0 si todo salió bien, 1 si el archivo no existe o trae datos inválidos,
+        y 2 si no se dio exactamente un archivo.
+    """
+    if len(argumentos) != 1:
+        print(USO, file=sys.stderr)
+        return 2
+    ruta = Path(argumentos[0])
+    if not ruta.is_file():
+        print(f"No se encontró el archivo: {ruta}", file=sys.stderr)
+        return 1
+    try:
+        historial = json.loads(ruta.read_text(encoding="utf-8"))
+        sugerencia = sugerir_pedido(historial)
+    except (ValueError, TypeError) as error:
+        print(f"El historial no es válido: {error}", file=sys.stderr)
+        return 1
+    if sugerencia is None:
+        print(SIN_HISTORIAL)
+        return 0
+    for sku, cantidad in sugerencia.items():
+        print(f"{sku}: {cantidad}")
+    return 0
