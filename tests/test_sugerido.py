@@ -51,3 +51,18 @@ def test_cantidad_negativa_lanza_value_error():
 def test_si_el_historial_no_es_una_lista_lanza_type_error(historial):
     with pytest.raises(TypeError):
         sugerir_pedido(historial)
+
+
+# Casos encontrados probando a mano la primera versión
+
+
+@pytest.mark.parametrize("cantidad", [2.5, True, "3"])
+def test_cantidad_que_no_es_entero_lanza_value_error(cantidad):
+    with pytest.raises(ValueError, match="Cantidad no válida: A01"):
+        sugerir_pedido([{"A01": cantidad}])
+
+
+@pytest.mark.parametrize("visita", [None, "A01:3", ["A01", 3]])
+def test_una_visita_que_no_es_diccionario_lanza_type_error(visita):
+    with pytest.raises(TypeError):
+        sugerir_pedido([{"A01": 3}, visita])
