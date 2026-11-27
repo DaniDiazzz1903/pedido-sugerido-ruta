@@ -1,5 +1,4 @@
 """HU-01: pedido sugerido de una tienda según sus últimas visitas."""
-import math
 from collections import Counter
 
 VISITAS_A_USAR = 3
@@ -58,8 +57,10 @@ def sugerir_pedido(historial: list[dict[str, int]]) -> dict[str, int] | None:
         for sku, cantidad in visita.items():
             # " a01 " y "A01" son el mismo producto.
             totales[sku.strip().upper()] += cantidad
+    visitas = len(ultimas)
+    # División entera redondeando hacia arriba, sin pasar por decimales (float).
     return {
-        sku: math.ceil(total / len(ultimas))
+        sku: (total + visitas - 1) // visitas
         for sku, total in totales.items()
         if total > 0
     }

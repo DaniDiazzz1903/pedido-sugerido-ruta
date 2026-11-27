@@ -80,3 +80,9 @@ def test_un_codigo_de_producto_invalido_lanza_value_error(sku):
 def test_el_mismo_producto_con_espacios_o_minusculas_se_cuenta_junto():
     historial = [{" A01 ": 2}, {"a01": 2}, {"A01": 2}]
     assert sugerir_pedido(historial) == {"A01": 2}
+
+
+def test_redondea_bien_con_totales_muy_grandes():
+    total = 3 * 10**17 + 1
+    historial = [{"A01": total}, {}, {}]
+    assert sugerir_pedido(historial) == {"A01": 10**17 + 1}
