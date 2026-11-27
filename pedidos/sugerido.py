@@ -8,15 +8,18 @@ ERROR_VISITA = "Cada visita debe ser un diccionario"
 
 
 def _validar_visita(visita: dict) -> None:
-    """Revisa que la visita sea un diccionario con cantidades enteras de 0 en adelante.
+    """Revisa que la visita sea un diccionario con códigos de producto y cantidades válidos.
 
     Raises:
         TypeError: si la visita no es un diccionario.
-        ValueError: si una cantidad es negativa, no es un entero o es True/False.
+        ValueError: si un código de producto no es un texto con contenido, o si una
+            cantidad es negativa, no es un entero o es True/False.
     """
     if not isinstance(visita, dict):
         raise TypeError(ERROR_VISITA)
     for sku, cantidad in visita.items():
+        if not isinstance(sku, str) or not sku.strip():
+            raise ValueError(f"Producto no válido: {sku!r}")
         # bool es un tipo de int en Python, por eso se compara el tipo exacto.
         if type(cantidad) is not int or cantidad < 0:
             raise ValueError(f"Cantidad no válida: {sku} = {cantidad}")

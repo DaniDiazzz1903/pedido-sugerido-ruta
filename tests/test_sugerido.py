@@ -66,3 +66,12 @@ def test_cantidad_que_no_es_entero_lanza_value_error(cantidad):
 def test_una_visita_que_no_es_diccionario_lanza_type_error(visita):
     with pytest.raises(TypeError):
         sugerir_pedido([{"A01": 3}, visita])
+
+
+# Pruebas de abuso de la revisión de la semana 6
+
+
+@pytest.mark.parametrize("sku", [None, 101, "", "   "])
+def test_un_codigo_de_producto_invalido_lanza_value_error(sku):
+    with pytest.raises(ValueError, match="Producto no válido"):
+        sugerir_pedido([{sku: 3}])
