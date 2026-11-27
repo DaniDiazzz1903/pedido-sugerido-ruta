@@ -7,13 +7,15 @@ from pedidos.sugerido import sugerir_pedido
 
 USO = "Uso: python -m pedidos <historial.json>"
 SIN_HISTORIAL = "Tienda sin historial: tome el pedido a mano"
+NADA_QUE_SUGERIR = "No hay productos para sugerir"
 
 
 def main(argumentos: list[str]) -> int:
     """Lee el historial de una tienda en JSON y muestra el pedido sugerido.
 
     El archivo es una lista de visitas, de la más vieja a la más reciente, por
-    ejemplo [{"A01": 3}, {"A01": 2}]. Muestra una línea «sku: cantidad» por producto.
+    ejemplo [{"A01": 3}, {"A01": 2}]. Muestra una línea «sku: cantidad» por producto,
+    o un mensaje si la tienda no tiene historial o si no hay nada que sugerir.
 
     Args:
         argumentos: lo que se escribió después de "python -m pedidos". Debe ser
@@ -38,6 +40,9 @@ def main(argumentos: list[str]) -> int:
         return 1
     if sugerencia is None:
         print(SIN_HISTORIAL)
+        return 0
+    if not sugerencia:
+        print(NADA_QUE_SUGERIR)
         return 0
     for sku, cantidad in sugerencia.items():
         print(f"{sku}: {cantidad}")

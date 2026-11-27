@@ -34,3 +34,11 @@ def test_avisa_si_el_historial_tiene_un_dato_malo(tmp_path, capsys):
 def test_explica_como_se_usa_si_no_le_dan_archivo(capsys):
     assert main([]) == 2
     assert "Uso: python -m pedidos" in capsys.readouterr().err
+
+
+# Defectos encontrados al armar la tabla de casos de la semana 7
+
+
+def test_si_no_hay_nada_que_sugerir_lo_dice(tmp_path, capsys):
+    assert main([escribir(tmp_path, [{"A01": 0}, {"C02": 0}])]) == 0
+    assert capsys.readouterr().out == "No hay productos para sugerir\n"
