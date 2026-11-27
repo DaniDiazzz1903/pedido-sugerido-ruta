@@ -1,0 +1,5 @@
+GET  /tiendas                      lista todas las tiendas con su cartera
+GET  /productos                    catálogo
+POST /pedidos/crearPedido          crea un pedido
+POST /pedidos/enviarABodega        envía el pedido a bodega
+POST /whatsapp/webhook             recibe el mensaje del tendero, lo convierte con la IA y lo envía a bodega

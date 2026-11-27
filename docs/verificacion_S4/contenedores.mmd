@@ -1,0 +1,19 @@
+flowchart TB
+  vendedor["<b>Vendedor de ruta</b><br/>[Persona]"]
+  bodega["<b>Sistema de bodega</b><br/>[Sistema externo]"]
+  ia["<b>API de IA</b><br/>[Sistema externo]"]
+  subgraph sis["App de pedidos de ruta [Sistema]"]
+    pwa["<b>App en el celular</b><br/>[Contenedor: PWA en JavaScript]<br/>Muestra el pedido sugerido, toma y confirma pedidos"]
+    cola["<b>Cola local</b><br/>[Contenedor: IndexedDB en el celular]<br/>Guarda la ruta del día y los pedidos sin enviar"]
+    api["<b>API</b><br/>[Contenedor: Python 3.12 y FastAPI]<br/>Calcula el pedido sugerido, llama a la IA y recibe pedidos"]
+    bd[("<b>Base de datos</b><br/>[Contenedor: PostgreSQL]<br/>Tiendas, rutas, catálogo, pedidos y cartera")]
+  end
+  vendedor -->|"Toma y confirma los pedidos<br/>[pantalla táctil]"| pwa
+  pwa -->|"Guarda la ruta y los pedidos pendientes de envío<br/>[IndexedDB]"| cola
+  pwa -->|"Descarga la ruta del día y sincroniza los pedidos cuando hay señal<br/>[HTTPS, JSON]"| api
+  api -->|"Envía el texto del mensaje y recibe líneas por confirmar<br/>[HTTPS, API REST]"| ia
+  api -->|"Lee y guarda los datos de la ruta y los pedidos<br/>[SQL]"| bd
+  api -->|"Envía los pedidos confirmados del día<br/>[HTTPS, archivo CSV]"| bodega
+  classDef todo fill:#f2f2f2,color:#111,stroke:#333
+  class vendedor,bodega,ia,pwa,cola,api,bd todo
+  style sis fill:#ffffff,stroke:#555

@@ -1,0 +1,34 @@
+erDiagram
+  VENDEDOR ||--o{ PEDIDO : "toma"
+  TIENDA ||--o{ PEDIDO : "hace"
+  PEDIDO ||--o{ DETALLE_PEDIDO : "tiene"
+  PRODUCTO ||--o{ DETALLE_PEDIDO : "aparece en"
+  TIENDA {
+    int id PK
+    string nombre
+    string cedula_tendero
+    string celular
+    string direccion
+    int saldo_cartera
+  }
+  PRODUCTO {
+    string sku PK
+    string nombre
+    int precio
+  }
+  PEDIDO {
+    int id PK
+    int tienda_id FK
+    int vendedor_id FK
+    datetime fecha
+  }
+  DETALLE_PEDIDO {
+    int id PK
+    int pedido_id FK
+    string sku FK
+    int cantidad
+  }
+  VENDEDOR {
+    int id PK
+    string nombre
+  }

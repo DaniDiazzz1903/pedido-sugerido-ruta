@@ -1,0 +1,55 @@
+erDiagram
+  direction LR
+  VENDEDOR ||--|| RUTA : "atiende"
+  RUTA ||--o{ TIENDA : "tiene"
+  TIENDA ||--o{ PEDIDO : "hace"
+  VENDEDOR ||--o{ PEDIDO : "toma"
+  PEDIDO ||--|{ DETALLE_PEDIDO : "tiene"
+  PRODUCTO ||--o{ DETALLE_PEDIDO : "aparece en"
+  TIENDA ||--o| CARTERA : "tiene"
+  VENDEDOR {
+    int id PK
+    string nombre
+    int ruta_id FK
+  }
+  RUTA {
+    int id PK
+    string nombre
+    string dia_de_visita
+  }
+  TIENDA {
+    int id PK
+    int ruta_id FK
+    string nombre
+    string barrio
+    string celular_tendero
+  }
+  CARTERA {
+    int tienda_id PK
+    int saldo
+    date fecha_corte
+  }
+  PRODUCTO {
+    string sku PK
+    string nombre
+    string presentacion
+    int precio_actual
+    int existencias
+    datetime existencias_actualizadas
+  }
+  PEDIDO {
+    int id PK
+    string id_local "único, creado en el celular"
+    int tienda_id FK
+    int vendedor_id FK
+    datetime fecha
+    string origen "visita o WhatsApp"
+    string estado "pendiente de envío, enviado o recibido"
+  }
+  DETALLE_PEDIDO {
+    int pedido_id PK
+    string sku PK
+    int cantidad
+    int precio_unitario
+    int cantidad_sugerida
+  }

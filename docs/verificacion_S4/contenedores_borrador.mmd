@@ -1,0 +1,14 @@
+C4Container
+  Person(vendedor, "Vendedor de ruta")
+  System_Ext(ia, "API de IA")
+  System_Ext(bodega, "Sistema de bodega")
+  Container_Boundary(sis, "App de pedidos") {
+    Container(pwa, "App en el celular", "JavaScript", "Toma los pedidos y llama a la IA con la clave guardada en la app")
+    Container(api, "API", "Python")
+    ContainerDb(bd, "Base de datos", "PostgreSQL")
+  }
+  Rel(vendedor, pwa, "Usa")
+  Rel(pwa, ia, "Convierte los mensajes", "HTTPS")
+  Rel(pwa, api, "Envía los pedidos cuando hay internet", "HTTPS")
+  Rel(api, bd, "Guarda")
+  Rel(api, bodega, "Envía los pedidos")

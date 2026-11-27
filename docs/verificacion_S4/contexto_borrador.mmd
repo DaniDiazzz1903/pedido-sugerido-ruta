@@ -1,0 +1,12 @@
+C4Context
+  Person(vendedor, "Vendedor de ruta")
+  Person(supervisor, "Supervisor")
+  System(app, "App de pedidos")
+  System_Ext(whatsapp, "WhatsApp Business API", "Lee los mensajes de los tenderos")
+  System_Ext(bodega, "Sistema de bodega")
+  System_Ext(ia, "API de IA")
+  Rel(vendedor, app, "Usa")
+  Rel(supervisor, app, "Revisa")
+  Rel(whatsapp, app, "Envía los pedidos de los tenderos y los manda a bodega")
+  Rel(app, bodega, "Envía")
+  Rel(app, ia, "Interpreta mensajes", "HTTPS")

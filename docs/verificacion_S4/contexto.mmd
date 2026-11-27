@@ -1,0 +1,12 @@
+flowchart TB
+  vendedor["<b>Vendedor de ruta</b><br/>[Persona]<br/>Toma y confirma los pedidos en cada tienda"]
+  supervisor["<b>Supervisor de ventas</b><br/>[Persona]<br/>Asigna las rutas y ve la cartera de todas las tiendas"]
+  app["<b>App de pedidos de ruta</b><br/>[Sistema]<br/>Sugiere el pedido, lo toma sin señal y lo envía a bodega"]
+  bodega["<b>Sistema de bodega</b><br/>[Sistema externo]<br/>Recibe los pedidos y entrega las existencias"]
+  ia["<b>API de IA (modelo de lenguaje)</b><br/>[Sistema externo]<br/>Convierte el mensaje de WhatsApp en líneas del catálogo"]
+  vendedor -->|"Revisa el pedido sugerido, pega mensajes y confirma<br/>[app en el celular]"| app
+  supervisor -->|"Asigna rutas y consulta la cartera<br/>[navegador web]"| app
+  app -->|"Envía los pedidos confirmados y consulta existencias<br/>[HTTPS, archivo CSV diario]"| bodega
+  app -->|"Envía el texto del mensaje y el catálogo, recibe líneas por confirmar<br/>[HTTPS, API REST]"| ia
+  classDef todo fill:#f2f2f2,color:#111,stroke:#333
+  class vendedor,supervisor,app,bodega,ia todo

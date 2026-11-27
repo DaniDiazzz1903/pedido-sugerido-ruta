@@ -1,0 +1,17 @@
+# Revisa los borradores de la IA (alternativas, modelo y API) contra los requisitos de la semana 3.
+import re
+t = open('alternativas_borrador.md').read()
+print('Alternativas: piezas de más en la 2:', [p for p in ('Kubernetes', 'Kafka', 'microservicios', 'Firebase') if p in t])
+print('Alternativas: los puntajes traen razón:', 'porque' in t.split('Recomendación')[0])
+print('Alternativas: evalúa funcionar sin señal (RNF-01):', any(p in t.lower() for p in ('sin señal', 'sin internet', 'offline')))
+print('Alternativas: evalúa que lo mantenga una sola persona:', 'mantener' in t.lower())
+m = open('modelo_borrador.mmd').read()
+print('Modelo: datos que no hacen falta:', [c for c in ('cedula', 'correo_tendero') if c in m] or 'ninguno')
+print('Modelo: el precio solo está en PRODUCTO (los pedidos viejos cambian si sube):', 'precio_unitario' not in m)
+print('Modelo: la tienda tiene ruta (para RNF-02):', 'ruta_id' in m)
+print('Modelo: el pedido tiene un id del celular para no duplicarse sin señal (HU-04):', 'id_local' in m)
+a = open('api_borrador.txt').read()
+print('API: rutas con verbos:', re.findall(r'/(crear\w*|enviar\w*|get\w*|update\w*)', a) or 'ninguna')
+print('API: envía a bodega sin que el vendedor revise:', 'lo envía a bodega' in a, '(contradice «Nada se puede mandar a bodega sin que yo lo revise» y P-01)')
+print('API: entrega la cartera de todas las tiendas (contradice RNF-02):', 'todas las tiendas con su cartera' in a)
+print('API: hay consulta de existencias (HU-05):', 'existencias' in a)
