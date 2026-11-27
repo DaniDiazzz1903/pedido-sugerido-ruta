@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pedido sugerido · Ruta del día</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #F3F4F5; color: #1F2226; margin: 0; }
+    header { background: #1F2226; color: #FFFFFF; padding: 18px 32px; }
+    header h1 { margin: 0; font-size: 24px; }
+    header p { margin: 4px 0 0; color: #C5CBD1; font-size: 14px; }
+    main { max-width: 1000px; margin: 20px auto; padding: 0 16px; display: grid; grid-template-columns: 260px 1fr; gap: 20px; }
+    section { background: #FFFFFF; border: 1px solid #D5D9DD; border-radius: 8px; padding: 18px; }
+    h2 { margin: 0 0 12px; font-size: 18px; }
+    #tiendas button { display: block; width: 100%; text-align: left; background: #FFFFFF; border: 1px solid #D5D9DD; border-radius: 6px; padding: 10px; margin-bottom: 8px; font-size: 15px; cursor: pointer; color: #1F2226; }
+    #tiendas button.activa { background: #3D5A75; color: #FFFFFF; border-color: #3D5A75; }
+    #tiendas small { display: block; font-size: 12px; opacity: .8; }
+    table { width: 100%; border-collapse: collapse; font-size: 15px; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid #E4E6E9; }
+    th { background: #EEEFF1; }
+    td.num { text-align: right; font-weight: bold; }
+    tr.vieja td { color: #9AA1A8; }
+    .sugerido td.num { font-size: 18px; color: #3D5A75; }
+    .aviso { background: #EEEFF1; border-left: 4px solid #4B5157; padding: 10px; margin: 0; }
+    form { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; margin-top: 8px; }
+    label { display: flex; flex-direction: column; font-size: 13px; gap: 4px; }
+    input { font-size: 15px; padding: 7px; width: 120px; }
+    button.accion { background: #3D5A75; color: #FFFFFF; border: 0; border-radius: 6px; padding: 9px 14px; font-size: 15px; font-weight: bold; cursor: pointer; }
+    button.secundario { background: #FFFFFF; color: #3D5A75; border: 1px solid #3D5A75; }
+    #lineas { margin: 10px 0 0; padding-left: 18px; font-size: 14px; }
+    #mensaje { margin-top: 10px; min-height: 22px; font-weight: bold; }
+    .error { color: #8E3B34; }
+    .ok { color: #3F6B4D; }
+    .nota { font-size: 12px; color: #4B5157; margin-top: 8px; }
+    .derecha { display: flex; flex-direction: column; gap: 20px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Pedido sugerido · Ruta del día</h1>
+    <p>HU-01: el pedido de cada tienda según sus últimas 3 visitas (promedio, redondeado hacia arriba). Datos inventados.</p>
+  </header>
+  <main>
+    <section>
+      <h2>Tiendas de la ruta</h2>
+      <div id="tiendas"></div>
+    </section>
+    <div class="derecha">
+      <section>
+        <h2 id="titulo">Pedido sugerido</h2>
+        <p id="sin-sugerencia" class="aviso" hidden></p>
+        <table id="tabla-sugerido">
+          <thead><tr><th>Producto</th><th>Código</th><th style="text-align:right">Sugerido</th></tr></thead>
+          <tbody id="sugerido" class="sugerido"></tbody>
+        </table>
+        <p class="nota">El vendedor confirma o corrige este pedido con el tendero antes de enviarlo (HU-07).</p>
+      </section>
+      <section>
+        <h2>Visitas anteriores</h2>
+        <table>
+          <thead><tr><th>Visita</th><th>Productos</th></tr></thead>
+          <tbody id="visitas"></tbody>
+        </table>
+        <p class="nota">Las visitas en gris ya no cuentan: solo se usan las últimas 3.</p>
+      </section>
+      <section>
+        <h2>Registrar la visita de hoy</h2>
+        <form id="formulario">
+          <label>Código del producto <input id="sku" list="catalogo" placeholder="A01"></label>
+          <label>Cantidad <input id="cantidad" placeholder="3"></label>
+          <button type="submit" class="accion secundario">Agregar producto</button>
+          <button type="button" id="guardar" class="accion">Guardar visita</button>
+        </form>
+        <datalist id="catalogo"></datalist>
+        <ul id="lineas"></ul>
+        <p id="mensaje"></p>
+        <p class="nota">Prueba con una cantidad de -1, 2.5 o el mismo producto dos veces: la API lo rechaza y no lo guarda.</p>
+      </section>
+    </div>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

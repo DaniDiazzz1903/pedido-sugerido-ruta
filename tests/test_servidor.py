@@ -27,7 +27,7 @@ def ruta_de_prueba():
 @pytest.fixture
 def url():
     servidor = crear_servidor(ruta_de_prueba(), puerto=0)
-    hilo = threading.Thread(target=servidor.serve_forever, daemon=True)
+    hilo = threading.Thread(target=servidor.serve_forever, args=(0.05,), daemon=True)
     hilo.start()
     host, puerto = servidor.server_address[:2]
     yield f"http://{host}:{puerto}"
