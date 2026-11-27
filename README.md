@@ -48,6 +48,7 @@ El historial de pedidos de una tienda: una lista de visitas, de la más vieja a 
 - Lista vacía: devuelve `None`.
 - Una sola visita: sugiere lo mismo que pidió esa vez.
 - Más de 3 visitas: las más viejas no cuentan.
+- Solo se revisan las últimas 3 visitas: si una visita más vieja tiene un dato malo, no se tiene en cuenta y no impide la sugerencia.
 - Las cantidades son números enteros de 0 en adelante, en la unidad de venta (paca, caja o unidad).
 - No cambia la lista que recibe.
 - Error: si una cantidad es negativa, no es un número entero o es `True`/`False`, lanza `ValueError` con el mensaje `Cantidad no válida: <sku> = <valor>`.
