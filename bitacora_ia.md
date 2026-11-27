@@ -2,8 +2,8 @@
 
 Proyecto: Pedido sugerido para la ruta (app de pedidos tienda a tienda)
 Estudiante: Daniel Fernando Díaz
-Funcionalidad: HU-01 Ver el pedido sugerido de cada tienda según sus últimas 3 visitas
-Asistente usado: Claude (Anthropic), modo chat
+Funcionalidad: HU-01 Ver el pedido sugerido de cada tienda según sus últimas 3 visitas (semana 5) y su revisión de código y seguridad (semana 6)
+Asistente usado: Claude (Anthropic), modo chat y agente
 
 ## Entradas
 
@@ -62,18 +62,94 @@ Asistente usado: Claude (Anthropic), modo chat
 - **Verificación:** Con `[{"A01": -1}, {"A01": 2}, {"A01": 2}, {"A01": 2}]` la función devuelve `{"A01": 2}` sin error, como dice ahora el contrato.
 - **Commit relacionado:** el de esta bitácora
 
+### Entrada 6 (semana 6): el agente configura ruff en su propia rama
+
+- **Fecha:** 2026-11-27
+- **Prompt o sugerencia:**
+
+  > **Rol:** eres un agente de código que trabaja en un proyecto de Python 3.12.
+  >
+  > **Tarea:** crea la rama `agente/configurar-ruff` desde `main` y, solo en esa rama: 1) agrega `pyproject.toml` con ruff y las reglas E, F, B y S; 2) crea `requirements-dev.txt` con `-r requirements.txt`, ruff y pip-audit, con versión fijada; 3) agrega `.ruff_cache/` a `.gitignore`.
+  >
+  > **Restricciones:** no toques nada dentro de `pedidos/` ni de `tests/`. Si una regla no tiene sentido en las pruebas, dime cuál y por qué en vez de apagarla para todo el proyecto. Al terminar, haz un solo commit y muéstrame la salida de `ruff check .` y de `pytest`.
+
+  El agente hizo el commit en su rama, desactivó S101 (`assert`) solo para `tests/` y mostró `ruff check .` sin avisos y las 17 pruebas en verde.
+- **Decisión:** Aceptada
+- **Por qué:** Hizo solo lo que le pedí y explicó la única regla que apagó, que solo aplica a las pruebas.
+- **Verificación:** `git diff main agente/configurar-ruff --stat` mostró 3 archivos, ninguno de `pedidos/` ni de `tests/`. Revisé que el largo de línea fuera el normal (88) y no uno más alto que escondiera avisos. Corrí `ruff check .` y `pytest` yo mismo antes de integrar con `--no-ff`.
+- **Commit relacionado:** `0d86b1f` (rama del agente) y `8c818c0` (integración)
+
+### Entrada 7 (semana 6): segunda revisión con IA
+
+- **Fecha:** 2026-11-27
+- **Prompt o sugerencia:**
+
+  > **Rol:** eres un revisor de código con experiencia en seguridad y calidad en Python.
+  >
+  > **Contexto:** este es `pedidos/sugerido.py` de mi proyecto final (commit `8c818c0`). La función `sugerir_pedido` recibe el historial de visitas de una tienda y sugiere cuánto pedir de cada producto; ese pedido después lo confirma el vendedor y llega a bodega. Te pego también el contrato y las pruebas.
+  >
+  > **Tarea:** revisa el código con estos criterios: validación de entradas, corrección (resultados equivocados), información expuesta, rendimiento, legibilidad y que los docstrings coincidan con el código.
+  >
+  > **Formato:** una tabla con la línea, el problema, el criterio, la severidad (alta, media o baja) y la corrección sugerida. Separa en dos tablas los problemas que estás seguro de que existen y las sospechas que tendría que comprobar yo. No reescribas el archivo.
+
+  El asistente devolvió 2 problemas seguros y 5 sospechas. Su respuesta está copiada tal cual en `docs/revision_ia_semana6.md`.
+- **Decisión:** Aceptada con cambios
+- **Por qué:** Comprobé cada punto ejecutando el código. Cuatro fueron reales y tres falsos positivos: el historial largo (un millón de visitas tarda 0,0001 s), el mensaje de error (no lleva datos del tendero) y que `Counter` cambiara el historial (no lo cambia). El de las cantidades sin máximo es real, pero no lo corregí aquí: un pedido grande puede ser real, y el aviso le toca a la HU-07. La IA no vio que faltaba el `.env.example` (entrada 9).
+- **Verificación:** El detalle de cómo verifiqué cada punto está en la sección 3 de `revision_seguridad.md`.
+- **Commit relacionado:** `913d59e` (respuesta de la IA) y los de las entradas 8 y 9
+
+### Entrada 8 (semana 6): corrección de H-01, H-02 y H-03
+
+- **Fecha:** 2026-11-27
+- **Prompt o sugerencia:** «Para cada hallazgo real, uno por uno: escribe primero una prueba que lo demuestre, muéstrame que falla y después corrige `sugerido.py` sin cambiar las pruebas que ya existen. Un commit por hallazgo». Las correcciones fueron: exigir que el código del producto sea un texto con contenido (H-01), comparar los códigos sin espacios y en mayúsculas (H-02) y redondear hacia arriba con división entera en vez de decimales (H-03).
+- **Decisión:** Aceptada
+- **Por qué:** Cada corrección arregla solo su caso, y las 17 pruebas de la semana 5 siguieron pasando sin tocarlas.
+- **Verificación:** Vi cada prueba nueva en rojo antes de corregir. Después de cada corrección corrí `pytest` y `ruff check .`. En H-01 me equivoqué: hice el commit aunque ruff marcaba una línea del docstring de 92 caracteres. Lo vi al corregir H-02 y la acorté en ese commit (H-05 del informe). Desde ahí corro ruff antes de cada commit.
+- **Commit relacionado:** `d11d0f3`, `e7efb83` y `9263677`
+
+### Entrada 9 (semana 6): el `.env.example` que la IA no vio
+
+- **Fecha:** 2026-11-27
+- **Prompt o sugerencia:** «Agrega un `.env.example` con las variables que va a usar la app (la clave de la IA y la conexión a la base de datos), sin ningún valor, y una prueba que falle si alguien le pone un valor o si `.env` sale del `.gitignore`».
+- **Decisión:** Aceptada
+- **Por qué:** Lo encontré yo siguiendo la lista de revisión: el punto de secretos pide que exista `.env.example`. La IA no lo vio porque solo le pasé `sugerido.py`.
+- **Verificación:** La prueba falló antes de crear el archivo y pasó después. Revisé a mano que las dos variables quedaran vacías.
+- **Commit relacionado:** `39f208a`
+
+### Entrada 10 (semana 6): refactor
+
+- **Fecha:** 2026-11-27
+- **Prompt o sugerencia:** «La validación y la suma hacen cada una su propio `strip()` sobre el código del producto. Saca esa regla a una función con nombre, sin cambiar lo que hace».
+- **Decisión:** Aceptada
+- **Por qué:** Si mañana cambia la regla (por ejemplo, quitar tildes), se cambia en un solo lugar y la validación y la suma no se pueden desincronizar.
+- **Verificación:** Pasaron las 25 pruebas que había en ese momento, sin cambiarlas, y `ruff check .` quedó sin avisos.
+- **Commit relacionado:** `dec0919`
+
+### Entrada 11 (semana 6): README, comando y docstrings
+
+- **Fecha:** 2026-11-27
+- **Prompt o sugerencia:** «Escribe el borrador del README con las ocho secciones de la semana: qué es, requisitos, instalación, ejecución, pruebas, estructura, uso de IA, y autor y licencia, en lenguaje sencillo. Después compara los docstrings de `sugerido.py` con lo que hace el código ahora y dime cuáles quedaron desactualizados».
+- **Decisión:** Aceptada con cambios
+- **Por qué:** La sección «Ejecución» no tenía nada real que mostrar, porque la función solo se usaba desde las pruebas. Por eso agregué el comando `python -m pedidos historial.json`, con 5 pruebas escritas primero y un historial de ejemplo inventado en `demo/`. El contrato largo de la semana 5 lo pasé a `docs/contrato_hu01.md`. De los docstrings, el de `sugerir_pedido` no decía que los códigos se comparan sin espacios y en mayúsculas, y lo actualicé con H-02.
+- **Verificación:** Cloné el repositorio en una carpeta limpia y corrí todos los comandos del README: el entorno, `pip install`, `pytest` (30 pruebas), `python -m pedidos demo/dona_rosa.json`, `ruff check .` y `pip-audit`. Todos funcionaron. También corrí `python -m doctest pedidos/sugerido.py`.
+- **Commit relacionado:** `d7d9291` y `fa44b77`
+
 ## Resumen
 
-| Decisión | Cantidad |
-|---|---|
-| Aceptadas | 3 |
-| Aceptadas con cambios | 1 |
-| Rechazadas | 1 |
+| Decisión | Semana 5 | Semana 6 | Total |
+|---|---|---|---|
+| Aceptadas | 3 | 4 | 7 |
+| Aceptadas con cambios | 1 | 2 | 3 |
+| Rechazadas | 1 | 0 | 1 |
 
 ## Errores que atraparon las pruebas
 
 **Los cuatro casos que encontré probando a mano.** Las 11 pruebas del inicio pasaban con la primera versión, pero no revisaban qué tipo de dato llegaba. Con 2.5 pacas la función sugería 3, y con `True` sugería 1, sin avisar. Para la app eso es grave, porque una cantidad mal escrita llegaría a bodega como si fuera buena. A cada caso le escribí primero su prueba, la vi fallar y después corregí el código (entradas 2 y 3). No modifiqué ninguna prueba para que pasara.
 
+**En la semana 6, las pruebas de abuso.** Ninguna de las 17 pruebas de la semana 5 usaba códigos de producto raros, así que el código aceptaba `None` como producto y contaba «A01» y « a01 » como dos productos distintos. Con eso, la sugerencia salía a la mitad de lo normal. Las pruebas nuevas lo mostraron antes de corregir, y ahora protegen esos casos.
+
 ## Reflexión final
 
 El asistente me ayudó más a escribir las pruebas desde el contrato y a ordenar el código en el refactor. Pero que las 11 pruebas pasaran no quería decir que la función estuviera bien: los errores aparecieron cuando probé a mano cosas raras, como 2.5 pacas o `True`. También aprendí que la solución más obvia no siempre sirve: con `isinstance`, `True` seguía pasando como número. En la próxima funcionalidad escribiría desde el principio pruebas con datos de tipo equivocado, porque en la app las cantidades las escribe una persona en un celular, o salen de un mensaje de WhatsApp.
+
+En la semana 6 aprendí que una revisión con IA hay que comprobarla línea por línea: de 7 hallazgos, 3 eran falsos, y si los hubiera corregido todos habría cambiado código que estaba bien. También vi que no todo hallazgo real se corrige en el mismo lugar: la cantidad sin máximo es un problema, pero rechazar un pedido grande sería peor, y la solución es un aviso en otra historia. Y me equivoqué yo: subí un commit con un aviso de ruff. Desde ahí corro el linter antes de cada commit.
