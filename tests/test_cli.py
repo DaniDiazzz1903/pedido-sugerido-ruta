@@ -42,3 +42,10 @@ def test_explica_como_se_usa_si_no_le_dan_archivo(capsys):
 def test_si_no_hay_nada_que_sugerir_lo_dice(tmp_path, capsys):
     assert main([escribir(tmp_path, [{"A01": 0}, {"C02": 0}])]) == 0
     assert capsys.readouterr().out == "No hay productos para sugerir\n"
+
+
+def test_un_producto_repetido_en_la_misma_visita_es_un_error(tmp_path, capsys):
+    archivo = tmp_path / "historial.json"
+    archivo.write_text('[{"A01": 1, "A01": 5}]', encoding="utf-8")
+    assert main([str(archivo)]) == 1
+    assert "Producto repetido en una visita: A01" in capsys.readouterr().err

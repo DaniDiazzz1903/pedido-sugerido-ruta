@@ -10,6 +10,19 @@ SIN_HISTORIAL = "Tienda sin historial: tome el pedido a mano"
 NADA_QUE_SUGERIR = "No hay productos para sugerir"
 
 
+def _sin_repetidos(pares: list[tuple[str, object]]) -> dict:
+    """Arma el diccionario de una visita; si un producto aparece dos veces, es un error.
+
+    json.loads se queda en silencio con el último valor, y la otra cantidad se perdía.
+    """
+    visita = {}
+    for sku, cantidad in pares:
+        if sku in visita:
+            raise ValueError(f"Producto repetido en una visita: {sku}")
+        visita[sku] = cantidad
+    return visita
+
+
 def main(argumentos: list[str]) -> int:
     """Lee el historial de una tienda en JSON y muestra el pedido sugerido.
 
@@ -33,7 +46,8 @@ def main(argumentos: list[str]) -> int:
         print(f"No se encontró el archivo: {ruta}", file=sys.stderr)
         return 1
     try:
-        historial = json.loads(ruta.read_text(encoding="utf-8"))
+        texto = ruta.read_text(encoding="utf-8")
+        historial = json.loads(texto, object_pairs_hook=_sin_repetidos)
         sugerencia = sugerir_pedido(historial)
     except (ValueError, TypeError) as error:
         print(f"El historial no es válido: {error}", file=sys.stderr)
