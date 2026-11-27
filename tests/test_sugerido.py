@@ -75,3 +75,8 @@ def test_una_visita_que_no_es_diccionario_lanza_type_error(visita):
 def test_un_codigo_de_producto_invalido_lanza_value_error(sku):
     with pytest.raises(ValueError, match="Producto no válido"):
         sugerir_pedido([{sku: 3}])
+
+
+def test_el_mismo_producto_con_espacios_o_minusculas_se_cuenta_junto():
+    historial = [{" A01 ": 2}, {"a01": 2}, {"A01": 2}]
+    assert sugerir_pedido(historial) == {"A01": 2}

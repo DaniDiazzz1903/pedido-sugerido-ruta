@@ -8,7 +8,7 @@ ERROR_VISITA = "Cada visita debe ser un diccionario"
 
 
 def _validar_visita(visita: dict) -> None:
-    """Revisa que la visita sea un diccionario con códigos de producto y cantidades válidos.
+    """Revisa que la visita tenga códigos de producto y cantidades válidos.
 
     Raises:
         TypeError: si la visita no es un diccionario.
@@ -35,7 +35,8 @@ def sugerir_pedido(historial: list[dict[str, int]]) -> dict[str, int] | None:
     Returns:
         Un diccionario nuevo {sku: cantidad sugerida}, con el promedio de las
         últimas 3 visitas redondeado hacia arriba (un producto que no se pidió en
-        una visita cuenta como 0). Los productos que dan 0 no aparecen.
+        una visita cuenta como 0). Los códigos se comparan sin espacios y en
+        mayúsculas. Los productos que dan 0 no aparecen.
         None si la tienda no tiene visitas.
 
     Raises:
@@ -54,7 +55,9 @@ def sugerir_pedido(historial: list[dict[str, int]]) -> dict[str, int] | None:
     totales = Counter()
     for visita in ultimas:
         _validar_visita(visita)
-        totales.update(visita)
+        for sku, cantidad in visita.items():
+            # " a01 " y "A01" son el mismo producto.
+            totales[sku.strip().upper()] += cantidad
     return {
         sku: math.ceil(total / len(ultimas))
         for sku, total in totales.items()
