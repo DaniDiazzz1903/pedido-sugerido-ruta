@@ -2,77 +2,126 @@
 
 Proyecto final del Seminario de Inteligencia Artificial Aplicada al Ciclo de Vida del Software (FET).
 
-Estudiante: Daniel Fernando Díaz
+## Qué es
 
-Es una app para el vendedor de ruta de una distribuidora de víveres, que toma los pedidos tienda a tienda. Según el diseño de la semana 4, es una app web instalable (PWA) que funciona sin señal, con una API en Python. Esta entrega es la primera pieza: la función que calcula el **pedido sugerido** de una tienda a partir de sus últimas visitas.
+Es una app para el vendedor de ruta de una distribuidora de víveres, que toma los pedidos tienda a tienda. Hoy el vendedor anota a mano lo que le pide cada tendero y se le olvidan productos que la tienda siempre lleva. Según el diseño de la semana 4, la app es una aplicación web instalable (PWA) que funciona sin señal, con una API en Python.
 
-## Funcionalidad de la semana 5
+Lo que ya funciona es el **pedido sugerido** (historia HU-01). La función `sugerir_pedido` recibe las últimas visitas de una tienda y sugiere cuánto pedir de cada producto: el promedio de las últimas 3 visitas, redondeado hacia arriba.
 
-### Historia de usuario
+| Últimas visitas de la Tienda Doña Rosa | Pedido sugerido |
+|---|---|
+| 3, 2 y 4 pacas de Arroz Diana (A01) | 3 pacas de A01 |
+| 1, 1 y 2 pacas de Leche (L01) | 2 pacas de L01 (4 / 3 = 1,33, hacia arriba) |
+| Ninguna visita (tienda nueva) | «Tienda sin historial: tome el pedido a mano» |
 
-**HU-01 (Must).** Como vendedor de ruta, quiero ver el pedido sugerido de cada tienda según sus últimas 3 visitas para no olvidar los productos que siempre lleva.
+El contrato completo de la función, con sus casos límite, está en [docs/contrato_hu01.md](docs/contrato_hu01.md).
 
-**Criterios de aceptación**
+## Requisitos
 
-- **Escenario 1: pedido sugerido.** Dado que la Tienda Doña Rosa pidió 3, 2 y 4 pacas de Arroz Diana 500 g en sus últimas 3 visitas, cuando abro su visita, entonces la app sugiere 3 pacas de Arroz Diana 500 g.
-- **Escenario 2 (error): tienda sin historial.** Dado que la Tienda La 18 es nueva y no tiene visitas, cuando abro su visita, entonces la app muestra «Tienda sin historial: tome el pedido a mano» y no sugiere cantidades.
+- Python 3.12 o superior.
+- Git, para clonar el repositorio.
+- No necesita internet ni base de datos para funcionar. La única librería es pytest, para las pruebas.
 
-### Contrato de la función
-
-**Nombre y firma**
-
-```python
-def sugerir_pedido(historial: list[dict[str, int]]) -> dict[str, int] | None
-```
-
-Archivo: `pedidos/sugerido.py`
-
-**Qué recibe**
-
-El historial de pedidos de una tienda: una lista de visitas, de la más vieja a la más reciente. Cada visita es un diccionario con el código del producto (sku) y la cantidad que pidió, por ejemplo `{"A01": 3, "C02": 1}`.
-
-**Qué devuelve**
-
-- Un diccionario nuevo con el código de cada producto y la cantidad sugerida.
-- `None` si la tienda no tiene visitas (escenario 2). Con eso la app muestra el mensaje para tomar el pedido a mano.
-
-**Cómo se calcula**
-
-1. Se usan solo las últimas 3 visitas (o las que haya, si son menos).
-2. Para cada producto que aparezca en esas visitas, se suman sus cantidades. Si en una visita no lo pidió, cuenta como 0.
-3. La suma se divide entre el número de visitas usadas y se **redondea hacia arriba**, para que al tendero no le falte producto.
-4. Si un producto da 0, no aparece en la sugerencia.
-
-**Supuestos y casos límite**
-
-- Lista vacía: devuelve `None`.
-- Una sola visita: sugiere lo mismo que pidió esa vez.
-- Más de 3 visitas: las más viejas no cuentan.
-- Solo se revisan las últimas 3 visitas: si una visita más vieja tiene un dato malo, no se tiene en cuenta y no impide la sugerencia.
-- Las cantidades son números enteros de 0 en adelante, en la unidad de venta (paca, caja o unidad).
-- No cambia la lista que recibe.
-- Error: si una cantidad es negativa, no es un número entero o es `True`/`False`, lanza `ValueError` con el mensaje `Cantidad no válida: <sku> = <valor>`.
-- Error: si el historial no es una lista, o una visita no es un diccionario, lanza `TypeError`.
-
-**Ejemplos (entrada → salida)**
-
-| # | Entrada | Salida |
-|---|---|---|
-| 1 | `[{"A01": 3}, {"A01": 2}, {"A01": 4}]` | `{"A01": 3}` |
-| 2 | `[{"A01": 2, "C02": 1}, {"A01": 2}, {"A01": 2, "C02": 2}]` | `{"A01": 2, "C02": 1}` |
-| 3 | `[{"A01": 1}, {"A01": 1}, {"A01": 2}]` | `{"A01": 2}` (4 / 3 = 1,33, hacia arriba) |
-| 4 | `[]` | `None` |
-| 5 | `[{"A01": -2}]` | `ValueError: Cantidad no válida: A01 = -2` |
-
-### Cómo ejecutar las pruebas
-
-Se necesita Python 3.12 o superior. Desde la carpeta del proyecto:
+## Instalación
 
 ```bash
+git clone <enlace del repositorio>
+cd pedido-sugerido-ruta
 python -m venv .venv
-.venv\Scripts\activate        # en Windows; en Linux o macOS: source .venv/bin/activate
+.venv\Scripts\activate          # en Windows
+source .venv/bin/activate       # en Linux o macOS
 pip install -r requirements.txt
+```
+
+Para correr también el linter y la auditoría de dependencias:
+
+```bash
+pip install -r requirements-dev.txt
+```
+
+El archivo `.env.example` dice qué variables va a usar la app cuando tenga la API y la IA (`ANTHROPIC_API_KEY` y `DATABASE_URL`). Por ahora no hace falta llenarlas. Cuando haga falta, se copia como `.env` y los valores se escriben ahí, nunca en el código. El `.env` está en `.gitignore`.
+
+## Ejecución
+
+El historial de una tienda se guarda en un archivo JSON: una lista de visitas, de la más vieja a la más reciente. Hay uno de ejemplo, inventado, en `demo/dona_rosa.json`:
+
+```bash
+python -m pedidos demo/dona_rosa.json
+```
+
+Muestra:
+
+```
+A01: 3
+C02: 1
+L01: 2
+G01: 1
+```
+
+Si la lista está vacía, muestra «Tienda sin historial: tome el pedido a mano». Si el archivo no existe o trae un dato malo (por ejemplo una cantidad negativa), lo explica y termina con código 1. Si no se le da ningún archivo, explica cómo se usa y termina con código 2.
+
+También se puede usar la función desde Python:
+
+```python
+from pedidos.sugerido import sugerir_pedido
+
+sugerir_pedido([{"A01": 3}, {"A01": 2}, {"A01": 4}])   # {'A01': 3}
+```
+
+## Pruebas
+
+```bash
 pytest -v
 ```
 
-Todos los productos, tiendas y cantidades de las pruebas son inventados.
+Son 30 pruebas, en la carpeta `tests/`. Todos los productos, tiendas y cantidades son inventados.
+
+- `test_sugerido.py`: las 17 pruebas de la semana 5 y las pruebas de abuso de la semana 6 (códigos de producto inválidos, el mismo producto escrito distinto y totales muy grandes).
+- `test_configuracion.py`: que `.env.example` exista sin valores y que `.env` siga en `.gitignore`.
+- `test_cli.py`: el comando `python -m pedidos`.
+
+Para el linter y las dependencias (después de instalar `requirements-dev.txt`):
+
+```bash
+ruff check .
+pip-audit -r requirements-dev.txt
+```
+
+## Estructura
+
+```
+pedido-sugerido-ruta/
+├── pedidos/
+│   ├── __init__.py
+│   ├── __main__.py           # permite usar: python -m pedidos historial.json
+│   ├── cli.py                # lee el archivo y muestra el pedido sugerido
+│   └── sugerido.py           # la función sugerir_pedido (HU-01)
+├── tests/
+│   ├── test_cli.py
+│   ├── test_configuracion.py
+│   └── test_sugerido.py
+├── demo/
+│   └── dona_rosa.json        # historial inventado para probar el comando
+├── docs/
+│   ├── contrato_hu01.md      # contrato de la función, de la semana 5
+│   └── revision_ia_semana6.md  # respuesta de la IA en la revisión de la semana 6
+├── .env.example              # variables que hay que llenar, sin valores
+├── .gitignore
+├── bitacora_ia.md            # cómo usé la IA y qué decidí en cada paso
+├── revision_seguridad.md     # informe de revisión de código y seguridad
+├── pyproject.toml            # configuración de ruff
+├── pytest.ini
+├── requirements.txt          # lo necesario para correr las pruebas
+├── requirements-dev.txt      # además, ruff y pip-audit
+└── LICENSE
+```
+
+## Uso de IA
+
+Usé Claude (Anthropic) como asistente, en modo chat y como agente de código. Me ayudó a escribir las pruebas, la función, la revisión de seguridad y borradores de este README y de los docstrings. Nada se aceptó sin revisarlo: cada sugerencia, lo que acepté, cambié o rechacé, y cómo lo comprobé, están en [bitacora_ia.md](bitacora_ia.md). Los hallazgos de la revisión con IA y cómo verifiqué cada uno están en [revision_seguridad.md](revision_seguridad.md).
+
+## Autor y licencia
+
+Daniel Fernando Díaz, estudiante del Seminario de IA de la FET, 2026.
+
+Licencia MIT: el código se puede usar, copiar y modificar siempre que se mantenga el aviso de autoría. El texto completo está en [LICENSE](LICENSE).
