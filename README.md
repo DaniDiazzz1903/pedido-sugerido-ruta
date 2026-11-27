@@ -58,7 +58,7 @@ L01: 2
 G01: 1
 ```
 
-Si la lista está vacía, muestra «Tienda sin historial: tome el pedido a mano». Si el archivo no existe o trae un dato malo (por ejemplo una cantidad negativa), lo explica y termina con código 1. Si no se le da ningún archivo, explica cómo se usa y termina con código 2.
+Si la lista está vacía, muestra «Tienda sin historial: tome el pedido a mano», y si no hay nada que sugerir porque todo está en 0, muestra «No hay productos para sugerir». Si el archivo no existe o trae un dato malo (por ejemplo una cantidad negativa o un producto repetido en la misma visita), lo explica y termina con código 1. Si no se le da ningún archivo, explica cómo se usa y termina con código 2.
 
 También se puede usar la función desde Python:
 
@@ -74,11 +74,13 @@ sugerir_pedido([{"A01": 3}, {"A01": 2}, {"A01": 4}])   # {'A01': 3}
 pytest -v
 ```
 
-Son 30 pruebas, en la carpeta `tests/`. Todos los productos, tiendas y cantidades son inventados.
+Son 72 pruebas, en la carpeta `tests/`. Todos los productos, tiendas y cantidades son inventados.
 
 - `test_sugerido.py`: las 17 pruebas de la semana 5 y las pruebas de abuso de la semana 6 (códigos de producto inválidos, el mismo producto escrito distinto y totales muy grandes).
 - `test_configuracion.py`: que `.env.example` exista sin valores y que `.env` siga en `.gitignore`.
-- `test_cli.py`: el comando `python -m pedidos`.
+- `test_cli.py`: el comando `python -m pedidos`, con los dos defectos de la semana 7.
+- `test_reglas_semana7.py`: 40 pruebas armadas con particiones, valores límite y tablas de decisión. Cada fila tiene un comentario con su código en [registro_pruebas.md](registro_pruebas.md).
+- `datos_sinteticos.py` y `conftest.py`: historiales inventados de cinco tiendas de Neiva, que las pruebas reciben con la fixture `historiales`.
 
 Para el linter y las dependencias (después de instalar `requirements-dev.txt`):
 
@@ -97,18 +99,23 @@ pedido-sugerido-ruta/
 │   ├── cli.py                # lee el archivo y muestra el pedido sugerido
 │   └── sugerido.py           # la función sugerir_pedido (HU-01)
 ├── tests/
+│   ├── conftest.py           # fixture con los datos sintéticos
+│   ├── datos_sinteticos.py   # historiales inventados de cinco tiendas
 │   ├── test_cli.py
 │   ├── test_configuracion.py
+│   ├── test_reglas_semana7.py
 │   └── test_sugerido.py
 ├── demo/
 │   └── dona_rosa.json        # historial inventado para probar el comando
 ├── docs/
+│   ├── borrador_ia/          # borrador de pruebas de la IA (semana 7), sin revisar
 │   ├── contrato_hu01.md      # contrato de la función, de la semana 5
 │   └── revision_ia_semana6.md  # respuesta de la IA en la revisión de la semana 6
 ├── .env.example              # variables que hay que llenar, sin valores
 ├── .gitignore
 ├── bitacora_ia.md            # cómo usé la IA y qué decidí en cada paso
 ├── revision_seguridad.md     # informe de revisión de código y seguridad
+├── registro_pruebas.md       # tabla de casos y pruebas de la IA (semana 7)
 ├── pyproject.toml            # configuración de ruff
 ├── pytest.ini
 ├── requirements.txt          # lo necesario para correr las pruebas

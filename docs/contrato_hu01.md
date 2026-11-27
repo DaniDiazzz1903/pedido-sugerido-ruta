@@ -1,6 +1,6 @@
 # Contrato de la HU-01: sugerir_pedido
 
-Este contrato se escribió en la semana 5, antes del código, y se actualizó en la semana 6 con lo que cambió en la revisión de seguridad.
+Este contrato se escribió en la semana 5, antes del código, se actualizó en la semana 6 con lo que cambió en la revisión de seguridad y en la semana 7 con los defectos que encontró la tabla de casos.
 
 ## Historia de usuario
 
@@ -58,3 +58,12 @@ El historial de pedidos de una tienda: una lista de visitas, de la más vieja a 
 | 3 | `[{"A01": 1}, {"A01": 1}, {"A01": 2}]` | `{"A01": 2}` (4 / 3 = 1,33, hacia arriba) |
 | 4 | `[]` | `None` |
 | 5 | `[{"A01": -2}]` | `ValueError: Cantidad no válida: A01 = -2` |
+
+## El comando `python -m pedidos` (semanas 6 y 7)
+
+- Con un archivo JSON con el historial de una tienda, muestra una línea «sku: cantidad» por producto y termina con código 0.
+- Si la lista está vacía, muestra «Tienda sin historial: tome el pedido a mano».
+- Si hay visitas pero ningún producto que sugerir (todo en 0), muestra «No hay productos para sugerir» (semana 7).
+- Si la ruta no existe o es una carpeta, dice «No se encontró el archivo» y termina con código 1.
+- Si el JSON está mal escrito, no es una lista, trae un dato inválido o repite un producto en la misma visita, dice «El historial no es válido» con el motivo y termina con código 1 (lo del producto repetido es de la semana 7).
+- Si no recibe exactamente un archivo, muestra cómo se usa y termina con código 2.

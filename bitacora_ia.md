@@ -2,7 +2,7 @@
 
 Proyecto: Pedido sugerido para la ruta (app de pedidos tienda a tienda)
 Estudiante: Daniel Fernando Díaz
-Funcionalidad: HU-01 Ver el pedido sugerido de cada tienda según sus últimas 3 visitas (semana 5) y su revisión de código y seguridad (semana 6)
+Funcionalidad: HU-01 Ver el pedido sugerido de cada tienda según sus últimas 3 visitas (semana 5), su revisión de código y seguridad (semana 6) y sus pruebas por reglas (semana 7)
 Asistente usado: Claude (Anthropic), modo chat y agente
 
 ## Entradas
@@ -134,13 +134,78 @@ Asistente usado: Claude (Anthropic), modo chat y agente
 - **Verificación:** Cloné el repositorio en una carpeta limpia y corrí todos los comandos del README: el entorno, `pip install`, `pytest` (30 pruebas), `python -m pedidos demo/dona_rosa.json`, `ruff check .` y `pip-audit`. Todos funcionaron. También corrí `python -m doctest pedidos/sugerido.py`.
 - **Commit relacionado:** `d7d9291` y `fa44b77`
 
+### Entrada 12 (semana 7): casos de prueba a partir de las reglas
+
+- **Fecha:** 2026-11-27
+- **Prompt o sugerencia:**
+
+  > **Rol:** eres un tester de software que diseña pruebas a partir de reglas, sin mirar el código.
+  >
+  > **Contexto:** te doy el contrato de la HU-01 (`docs/contrato_hu01.md`): qué código de producto es válido, qué cantidad es válida, cómo se calcula la sugerencia y cómo responde el comando `python -m pedidos`.
+  >
+  > **Tarea:** propón casos de prueba con particiones de equivalencia (válidas e inválidas), valores límite (el último valor que sirve y el primero que no) y una tabla de decisión para las reglas que combinan condiciones.
+  >
+  > **Formato:** una tabla por regla con técnica, caso, entrada y resultado esperado, y para cada esperado la parte del contrato de donde sale. Al final, una lista de lo que el contrato no deja claro.
+
+  El asistente propuso las particiones y los límites de las cuatro reglas, dos tablas de decisión y una lista de dudas.
+- **Decisión:** Aceptada con cambios
+- **Por qué:** Para los límites del número de visitas proponía historiales con la misma cantidad en todas las visitas, y así usar 2, 3 o 4 visitas da el mismo resultado. Los cambié por números distintos (L7 a L9). Al escribir a mano el esperado de cada caso aparecieron dos que no coincidían con el código: el comando quedaba en blanco cuando todo estaba en 0, y un producto repetido en el JSON perdía una cantidad (entrada 14).
+- **Verificación:** Saqué cada resultado esperado del contrato sin correr el código. Después corrí cada caso, y solo esos dos no coincidieron. Las tablas y las ambigüedades están en la sección 1 de `registro_pruebas.md`.
+- **Commit relacionado:** `3ad68c7` Pruebas de la semana 7 revisadas
+
+### Entrada 13 (semana 7): el borrador de las pruebas
+
+- **Fecha:** 2026-11-27
+- **Prompt o sugerencia:**
+
+  > **Rol:** eres un tester de Python que usa pytest.
+  >
+  > **Contexto:** estas son las cuatro reglas de la HU-01 y mi tabla de casos revisada (particiones, límites y tablas de decisión).
+  >
+  > **Tarea:** escribe las pruebas en `tests/test_reglas_semana7.py`.
+  >
+  > **Formato y restricciones:** usa `@pytest.mark.parametrize` con un comentario por fila que diga qué caso cubre, `pytest.raises` con el tipo de error y resultados esperados fijos que salgan de la regla, no del código. Usa `tmp_path` para los archivos del comando. No cambies nada de `pedidos/`.
+
+  El asistente entregó 15 pruebas, y todas pasaban. Las guardé tal cual en `docs/borrador_ia/`.
+- **Decisión:** Aceptada con cambios
+- **Por qué:** Que pasaran no quería decir que sirvieran. Corregí 5 pruebas: usaba `pytest.raises(Exception)`, que pasa con cualquier error; `assert not`, que también pasa con `{}`; `"A01" in resultado`, que no mira la cantidad; y `!= 0` en el comando. Descarté 2: una probaba una función privada y otra estaba repetida de la semana 6. Conservé 1. El detalle está en la sección 2 de `registro_pruebas.md`.
+- **Verificación:** Corrí el borrador contra los 12 errores de la sección 3 y 5 pasaron sin que ninguna prueba fallara, entre ellos usar 2 visitas en vez de 3 y devolver `{}` en vez de `None`. Con mis pruebas, los 12 fallan.
+- **Commit relacionado:** `4e19885` (borrador) y `3ad68c7` (pruebas revisadas)
+
+### Entrada 14 (semana 7): corrección de los dos defectos
+
+- **Fecha:** 2026-11-27
+- **Prompt o sugerencia:** «Para cada defecto que encontró la tabla de casos, uno por uno: escribe primero la prueba, muéstrame que falla y después corrige el código sin cambiar las pruebas que ya existen. Un commit por defecto». Las correcciones fueron: mostrar «No hay productos para sugerir» cuando la sugerencia queda vacía (D-01), y leer el JSON con `object_pairs_hook` para avisar «Producto repetido en una visita» en vez de quedarse en silencio con el último valor (D-02).
+- **Decisión:** Aceptada
+- **Por qué:** Cada corrección arregla solo su caso. D-02 era el más grave: una cantidad del tendero se perdía sin que nadie se diera cuenta.
+- **Verificación:** Vi las dos pruebas en rojo antes de corregir. Pasaron todas las pruebas anteriores sin tocarlas, y `ruff check .` quedó sin avisos. Actualicé el docstring del comando y el contrato.
+- **Commit relacionado:** `dfa4940` y `76d6e19`
+
+### Entrada 15 (semana 7): datos sintéticos de las tiendas
+
+- **Fecha:** 2026-11-27
+- **Prompt o sugerencia:** «Genera los historiales de pedidos de cinco tiendas inventadas de una ruta en Neiva, con productos de un catálogo de víveres de prueba (arroz, aceite, leche y galletas). Ninguna tienda ni persona puede ser real y no pongas celulares, direcciones ni cartera. Incluye casos difíciles: una tienda nueva sin visitas, un producto que se dejó de pedir hace tiempo, códigos escritos con espacios y minúsculas, un producto en 0, nombres con ñ y tildes y un pico de compra de diciembre».
+- **Decisión:** Aceptada con cambios
+- **Por qué:** El asistente puso los historiales en una variable fija, y la cambié por una función que entrega un diccionario nuevo cada vez, para que una prueba no dañe los datos de otra. El pico de diciembre (2, 30 y 2 pacas) mostró algo que no esperaba: la regla le sugiere 12 pacas a una tienda que normalmente lleva 2. Lo dejé como ambigüedad para el cliente.
+- **Verificación:** Escribí a mano el resultado esperado de las cinco tiendas antes de correr la prueba, y coincidió. Revisé que no hubiera nombres reales ni datos personales.
+- **Commit relacionado:** `3ad68c7` Pruebas de la semana 7 revisadas
+
+### Entrada 16 (semana 7): romper el código a propósito
+
+- **Fecha:** 2026-11-27
+- **Prompt o sugerencia:** Le pedí al agente que metiera 12 errores en `sugerido.py` y `cli.py`, uno a la vez, que corriera las pruebas después de cada uno y que lo deshiciera con `git restore`. Lo hizo tres veces: con las pruebas de la semana 6, con el borrador de la IA y con las pruebas de la semana 7.
+- **Decisión:** Aceptada
+- **Por qué:** Con las pruebas de la semana 6, 3 de los 12 errores pasaban sin que nada fallara, entre ellos aceptar la cantidad -1: mis pruebas viejas usaban -2 y no el límite exacto. Con el borrador de la IA pasaban 5. Con las de la semana 7, ninguno.
+- **Verificación:** Después de cada error, `git status` quedó limpio. Corrí todo con `PYTHONDONTWRITEBYTECODE=1` para que Python no usara una copia guardada del código dañado. La tabla está en la sección 3 de `registro_pruebas.md`.
+- **Commit relacionado:** el de este registro
+
 ## Resumen
 
-| Decisión | Semana 5 | Semana 6 | Total |
-|---|---|---|---|
-| Aceptadas | 3 | 4 | 7 |
-| Aceptadas con cambios | 1 | 2 | 3 |
-| Rechazadas | 1 | 0 | 1 |
+| Decisión | Semana 5 | Semana 6 | Semana 7 | Total |
+|---|---|---|---|---|
+| Aceptadas | 3 | 4 | 2 | 9 |
+| Aceptadas con cambios | 1 | 2 | 3 | 6 |
+| Rechazadas | 1 | 0 | 0 | 1 |
 
 ## Errores que atraparon las pruebas
 
@@ -148,8 +213,12 @@ Asistente usado: Claude (Anthropic), modo chat y agente
 
 **En la semana 6, las pruebas de abuso.** Ninguna de las 17 pruebas de la semana 5 usaba códigos de producto raros, así que el código aceptaba `None` como producto y contaba «A01» y « a01 » como dos productos distintos. Con eso, la sugerencia salía a la mitad de lo normal. Las pruebas nuevas lo mostraron antes de corregir, y ahora protegen esos casos.
 
+**En la semana 7, la tabla de casos y los errores sembrados.** Escribir a mano el resultado esperado de cada caso destapó dos defectos del comando que ninguna prueba veía: la pantalla en blanco cuando no había nada que sugerir y la cantidad que se perdía con un producto repetido. Romper el código a propósito mostró que mis pruebas de la semana 6 no veían la cantidad -1, porque usaban -2, y que el borrador de la IA, con sus 15 pruebas en verde, dejaba pasar 5 de 12 errores.
+
 ## Reflexión final
 
 El asistente me ayudó más a escribir las pruebas desde el contrato y a ordenar el código en el refactor. Pero que las 11 pruebas pasaran no quería decir que la función estuviera bien: los errores aparecieron cuando probé a mano cosas raras, como 2.5 pacas o `True`. También aprendí que la solución más obvia no siempre sirve: con `isinstance`, `True` seguía pasando como número. En la próxima funcionalidad escribiría desde el principio pruebas con datos de tipo equivocado, porque en la app las cantidades las escribe una persona en un celular, o salen de un mensaje de WhatsApp.
 
 En la semana 6 aprendí que una revisión con IA hay que comprobarla línea por línea: de 7 hallazgos, 3 eran falsos, y si los hubiera corregido todos habría cambiado código que estaba bien. También vi que no todo hallazgo real se corrige en el mismo lugar: la cantidad sin máximo es un problema, pero rechazar un pedido grande sería peor, y la solución es un aviso en otra historia. Y me equivoqué yo: subí un commit con un aviso de ruff. Desde ahí corro el linter antes de cada commit.
+
+En la semana 7 aprendí que una prueba sirve si falla cuando el código está mal, y la única forma de saberlo es romper el código de verdad. Las 15 pruebas del borrador estaban en verde y aun así no veían que la función usara 2 visitas en vez de 3, porque todos sus ejemplos tenían la misma cantidad en cada visita. También aprendí a buscar el valor límite exacto: probar con -2 no es lo mismo que probar con -1.
