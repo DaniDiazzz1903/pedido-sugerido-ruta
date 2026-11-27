@@ -1,18 +1,59 @@
+"""HU-01: pedido sugerido de una tienda según sus últimas visitas."""
 import math
+from collections import Counter
+
+VISITAS_A_USAR = 3
+ERROR_HISTORIAL = "El historial debe ser una lista"
+ERROR_VISITA = "Cada visita debe ser un diccionario"
 
 
-def sugerir_pedido(historial):
+def _validar_visita(visita: dict) -> None:
+    """Revisa que la visita sea un diccionario con cantidades enteras de 0 en adelante.
+
+    Raises:
+        TypeError: si la visita no es un diccionario.
+        ValueError: si una cantidad es negativa, no es un entero o es True/False.
+    """
+    if not isinstance(visita, dict):
+        raise TypeError(ERROR_VISITA)
+    for sku, cantidad in visita.items():
+        # bool es un tipo de int en Python, por eso se compara el tipo exacto.
+        if type(cantidad) is not int or cantidad < 0:
+            raise ValueError(f"Cantidad no válida: {sku} = {cantidad}")
+
+
+def sugerir_pedido(historial: list[dict[str, int]]) -> dict[str, int] | None:
+    """Sugiere el pedido de una tienda con el promedio de sus últimas visitas.
+
+    Args:
+        historial: visitas de la más vieja a la más reciente. Cada visita es un
+            diccionario {sku: cantidad}.
+
+    Returns:
+        Un diccionario nuevo {sku: cantidad sugerida}, con el promedio de las
+        últimas 3 visitas redondeado hacia arriba (un producto que no se pidió en
+        una visita cuenta como 0). Los productos que dan 0 no aparecen.
+        None si la tienda no tiene visitas.
+
+    Raises:
+        TypeError: si el historial no es una lista o una visita no es un diccionario.
+        ValueError: si una cantidad no es un entero de 0 en adelante.
+
+    Example:
+        >>> sugerir_pedido([{"A01": 3}, {"A01": 2}, {"A01": 4}])
+        {'A01': 3}
+    """
     if not isinstance(historial, list):
-        raise TypeError("El historial debe ser una lista")
+        raise TypeError(ERROR_HISTORIAL)
     if not historial:
         return None
-    ultimas = historial[-3:]
-    totales = {}
+    ultimas = historial[-VISITAS_A_USAR:]
+    totales = Counter()
     for visita in ultimas:
-        if not isinstance(visita, dict):
-            raise TypeError("Cada visita debe ser un diccionario")
-        for sku, cantidad in visita.items():
-            if type(cantidad) is not int or cantidad < 0:
-                raise ValueError(f"Cantidad no válida: {sku} = {cantidad}")
-            totales[sku] = totales.get(sku, 0) + cantidad
-    return {sku: math.ceil(total / len(ultimas)) for sku, total in totales.items() if total > 0}
+        _validar_visita(visita)
+        totales.update(visita)
+    return {
+        sku: math.ceil(total / len(ultimas))
+        for sku, total in totales.items()
+        if total > 0
+    }
