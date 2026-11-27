@@ -45,6 +45,27 @@ El archivo `.env.example` dice qué variables va a usar la app cuando tenga la A
 
 ## Ejecución
 
+### Demo local (página web)
+
+```bash
+python -m pedidos.servidor
+```
+
+Abre sola el navegador en http://127.0.0.1:8000. En Windows también se puede dar doble clic a `DEMO.bat`. No necesita instalar nada aparte de Python.
+
+La página muestra las cinco tiendas inventadas de `demo/ruta_del_dia.json`. Al escoger una, se ve su pedido sugerido con el nombre de cada producto y sus visitas anteriores; las que ya no cuentan salen en gris. Abajo se registra la visita de hoy: se agregan productos y cantidades, y al guardar el pedido se recalcula. Si se escribe una cantidad de -1 o 2.5, o el mismo producto dos veces, la API responde 400 y el error se ve en rojo, sin guardar nada. La tienda La 18 no tiene visitas y muestra «Tienda sin historial: tome el pedido a mano».
+
+Las visitas viven en memoria: al cerrar el servidor (Ctrl + C) se pierden. El servidor solo escucha en este computador (127.0.0.1), acepta visitas de máximo 10 KB y solo entrega la página y su `app.js`.
+
+La API tiene dos rutas:
+
+| Método y ruta | Qué hace | Respuestas |
+|---|---|---|
+| `GET /api/tiendas` | Las tiendas con sus visitas, su pedido sugerido y el mensaje si no hay sugerencia | 200 |
+| `POST /api/tiendas/{id}/visitas` | Registra una visita, por ejemplo `{"A01": 3, "L01": 2}`, y devuelve la tienda recalculada | 201; 400 dato inválido o producto repetido; 404 la tienda no existe; 413 más de 10 KB |
+
+### Comando en la terminal
+
 El historial de una tienda se guarda en un archivo JSON: una lista de visitas, de la más vieja a la más reciente. Hay uno de ejemplo, inventado, en `demo/dona_rosa.json`:
 
 ```bash
@@ -76,11 +97,12 @@ sugerir_pedido([{"A01": 3}, {"A01": 2}, {"A01": 4}])   # {'A01': 3}
 pytest -v
 ```
 
-Son 72 pruebas, en la carpeta `tests/`. Todos los productos, tiendas y cantidades son inventados.
+Son 88 pruebas, en la carpeta `tests/`. Todos los productos, tiendas y cantidades son inventados.
 
 - `test_sugerido.py`: las 17 pruebas de la semana 5 y las pruebas de abuso de la semana 6 (códigos de producto inválidos, el mismo producto escrito distinto y totales muy grandes).
 - `test_configuracion.py`: que `.env.example` exista sin valores y que `.env` siga en `.gitignore`.
 - `test_cli.py`: el comando `python -m pedidos`, con los dos defectos de la semana 7.
+- `test_servidor.py`: las 16 pruebas de la API de la demo local: la página, las tiendas, registrar una visita y los errores 400, 404 y 413.
 - `test_reglas_semana7.py`: 40 pruebas armadas con particiones, valores límite y tablas de decisión. Cada fila tiene un comentario con su código en [registro_pruebas.md](registro_pruebas.md).
 - `datos_sinteticos.py` y `conftest.py`: historiales inventados de cinco tiendas de Neiva, que las pruebas reciben con la fixture `historiales`.
 
@@ -92,7 +114,7 @@ pip-audit -r requirements-dev.txt
 pytest --cov=pedidos --cov-branch --cov-report=term-missing
 ```
 
-La cobertura de la lógica (`sugerido.py` y `cli.py`) es del 100 % en líneas y en ramas. `__main__.py` sale en 0 % porque solo llama a `cli.main` y las pruebas llaman a `main` directamente.
+La cobertura de la lógica (`sugerido.py` y `cli.py`) es del 100 % en líneas y en ramas. `servidor.py` queda en 81 %: lo que falta es arrancar el servidor y abrir el navegador (`main`), que se prueba abriendo la demo. `__main__.py` sale en 0 % porque solo llama a `cli.main` y las pruebas llaman a `main` directamente.
 
 ## Estructura
 
@@ -102,16 +124,20 @@ pedido-sugerido-ruta/
 │   ├── __init__.py
 │   ├── __main__.py           # permite usar: python -m pedidos historial.json
 │   ├── cli.py                # lee el archivo y muestra el pedido sugerido
-│   └── sugerido.py           # la función sugerir_pedido (HU-01)
+│   ├── servidor.py           # demo local: python -m pedidos.servidor
+│   ├── sugerido.py           # la función sugerir_pedido (HU-01)
+│   └── web/                  # la página de la demo (index.html y app.js)
 ├── tests/
 │   ├── conftest.py           # fixture con los datos sintéticos
 │   ├── datos_sinteticos.py   # historiales inventados de cinco tiendas
 │   ├── test_cli.py
 │   ├── test_configuracion.py
 │   ├── test_reglas_semana7.py
+│   ├── test_servidor.py
 │   └── test_sugerido.py
 ├── demo/
-│   └── dona_rosa.json        # historial inventado para probar el comando
+│   ├── dona_rosa.json        # historial inventado para probar el comando
+│   └── ruta_del_dia.json     # cinco tiendas inventadas para la demo local
 ├── docs/
 │   ├── LEEME.md              # índice de los documentos de cada módulo
 │   ├── modulos/              # PDF de las semanas 1 a 4: laboratorio, prompts, propuesta, requisitos y diseño
@@ -120,6 +146,7 @@ pedido-sugerido-ruta/
 │   ├── contrato_hu01.md      # contrato de la función, de la semana 5
 │   ├── revision_ia_semana6.md  # respuesta de la IA en la revisión de la semana 6
 │   └── sustentacion.pdf      # diapositivas de la sustentación final
+├── DEMO.bat                  # en Windows, abre la demo local con doble clic
 ├── .env.example              # variables que hay que llenar, sin valores
 ├── .gitignore
 ├── bitacora_ia.md            # cómo usé la IA y qué decidí en cada paso

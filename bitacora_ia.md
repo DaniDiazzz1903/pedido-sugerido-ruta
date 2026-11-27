@@ -208,12 +208,21 @@ Asistente usado: Claude (Anthropic), modo chat y agente
 - **Verificación:** Un programa revisó los 79 enlaces del informe contra el repositorio (archivos, carpetas y commits), y ninguno quedó roto. Volví a correr cada cifra: `pytest` (72 pruebas), la cobertura con pytest-cov (100 % en `sugerido.py` y `cli.py`; `__main__.py` queda en 0 % porque solo llama a `cli.main`), `ruff check .`, `pip-audit`, `verificar_citas.py` (2 y 0) y `revisar_diagrama.py` (8, 7 y 0). La tabla de errores sembrados la copié de `registro_pruebas.md`, sin recalcularla con otra versión.
 - **Commit relacionado:** el de la entrega final
 
+### Entrada 18 (entrega final): demo local en el navegador
+
+- **Fecha:** 2026-11-27
+- **Prompt o sugerencia:** en la misma conversación, el pedido fue que la demo fuera visual y no solo un comando en la terminal. El asistente escribió primero las pruebas de la API (en rojo) y después `pedidos/servidor.py`, con la librería estándar de Python, y la página en `pedidos/web/`: las tiendas de la ruta, su pedido sugerido, sus visitas y un formulario para registrar la visita de hoy.
+- **Decisión:** Aceptada con cambios
+- **Por qué:** La primera versión de las pruebas usaba `urllib`, y ruff marcó S310 (abrir URL que podrían ser `file:`) y una línea larga. La cambié por `http.client` antes del commit, para no repetir lo de H-05. Las pruebas tardaban 8 segundos porque el servidor revisaba si debía cerrarse cada medio segundo; con 0,05 s bajaron a menos de 1. Además, el servidor solo escucha en 127.0.0.1, rechaza cuerpos de más de 10 KB y solo entrega la página y su `app.js`, nunca otra ruta que pida el navegador.
+- **Verificación:** Las 16 pruebas de la API pasaron después de verlas en rojo, y las 72 anteriores siguieron pasando sin tocarlas. Abrí la página en un navegador real y probé a mano: Doña Rosa sugiere A01: 3, C02: 1, L01: 2 y G01: 1; La 18 muestra «Tienda sin historial»; San Andrés sugiere 12 (el pico de diciembre); una cantidad de -1 y un producto repetido salen en rojo y no se guardan; y al guardar A01: 9 y « g01 »: 2 en Doña Rosa, el arroz pasa a 5, como da la cuenta a mano con las últimas 3 visitas (2 + 4 + 9 = 15, entre 3). La consola del navegador no mostró errores.
+- **Commit relacionado:** `0f730d2` (pruebas en rojo) y `c151f59` (servidor y página)
+
 ## Resumen
 
 | Decisión | Semana 5 | Semana 6 | Semana 7 | Final | Total |
 |---|---|---|---|---|---|
 | Aceptadas | 3 | 4 | 2 | 0 | 9 |
-| Aceptadas con cambios | 1 | 2 | 3 | 1 | 7 |
+| Aceptadas con cambios | 1 | 2 | 3 | 2 | 8 |
 | Rechazadas | 1 | 0 | 0 | 0 | 1 |
 
 ## Errores que atraparon las pruebas
