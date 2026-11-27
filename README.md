@@ -16,6 +16,8 @@ Lo que ya funciona es el **pedido sugerido** (historia HU-01). La función `suge
 
 El contrato completo de la función, con sus casos límite, está en [docs/contrato_hu01.md](docs/contrato_hu01.md).
 
+Los documentos de todos los módulos (propuesta, requisitos, diseño, revisión de seguridad y pruebas) están ordenados en [docs/LEEME.md](docs/LEEME.md), y el informe final del proyecto integrador en [informe_final.pdf](informe_final.pdf).
+
 ## Requisitos
 
 - Python 3.12 o superior.
@@ -87,7 +89,10 @@ Para el linter y las dependencias (después de instalar `requirements-dev.txt`):
 ```bash
 ruff check .
 pip-audit -r requirements-dev.txt
+pytest --cov=pedidos --cov-branch --cov-report=term-missing
 ```
+
+La cobertura de la lógica (`sugerido.py` y `cli.py`) es del 100 % en líneas y en ramas. `__main__.py` sale en 0 % porque solo llama a `cli.main` y las pruebas llaman a `main` directamente.
 
 ## Estructura
 
@@ -108,14 +113,19 @@ pedido-sugerido-ruta/
 ├── demo/
 │   └── dona_rosa.json        # historial inventado para probar el comando
 ├── docs/
+│   ├── LEEME.md              # índice de los documentos de cada módulo
+│   ├── modulos/              # PDF de las semanas 1 a 4: laboratorio, prompts, propuesta, requisitos y diseño
+│   ├── verificacion_S1/ … verificacion_S4/  # código y programas con que verifiqué cada semana
 │   ├── borrador_ia/          # borrador de pruebas de la IA (semana 7), sin revisar
 │   ├── contrato_hu01.md      # contrato de la función, de la semana 5
-│   └── revision_ia_semana6.md  # respuesta de la IA en la revisión de la semana 6
+│   ├── revision_ia_semana6.md  # respuesta de la IA en la revisión de la semana 6
+│   └── sustentacion.pdf      # diapositivas de la sustentación final
 ├── .env.example              # variables que hay que llenar, sin valores
 ├── .gitignore
 ├── bitacora_ia.md            # cómo usé la IA y qué decidí en cada paso
 ├── revision_seguridad.md     # informe de revisión de código y seguridad
 ├── registro_pruebas.md       # tabla de casos y pruebas de la IA (semana 7)
+├── informe_final.md / .pdf  # informe final del proyecto integrador
 ├── pyproject.toml            # configuración de ruff
 ├── pytest.ini
 ├── requirements.txt          # lo necesario para correr las pruebas

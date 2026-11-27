@@ -2,7 +2,7 @@
 
 Proyecto: Pedido sugerido para la ruta (app de pedidos tienda a tienda)
 Estudiante: Daniel Fernando Díaz
-Funcionalidad: HU-01 Ver el pedido sugerido de cada tienda según sus últimas 3 visitas (semana 5), su revisión de código y seguridad (semana 6) y sus pruebas por reglas (semana 7)
+Funcionalidad: HU-01 Ver el pedido sugerido de cada tienda según sus últimas 3 visitas (semana 5), su revisión de código y seguridad (semana 6), sus pruebas por reglas (semana 7) y la entrega final
 Asistente usado: Claude (Anthropic), modo chat y agente
 
 ## Entradas
@@ -199,13 +199,22 @@ Asistente usado: Claude (Anthropic), modo chat y agente
 - **Verificación:** Después de cada error, `git status` quedó limpio. Corrí todo con `PYTHONDONTWRITEBYTECODE=1` para que Python no usara una copia guardada del código dañado. La tabla está en la sección 3 de `registro_pruebas.md`.
 - **Commit relacionado:** el de este registro
 
+### Entrada 17 (entrega final): informe y diapositivas
+
+- **Fecha:** 2026-11-27
+- **Prompt o sugerencia:** en la misma conversación con Claude donde estaban los archivos de las semanas 1 a 7, la tarea de la semana 10 (`Proyecto_integrador.pdf`) y la plantilla `informe_final_integrador.md`, el pedido fue: «sigue con el trabajo final». El asistente ordenó `docs/` con los documentos de las semanas 1 a 4, redactó el informe y las 8 diapositivas con las cifras de mis documentos y armó las capturas de la terminal.
+- **Decisión:** Aceptada con cambios
+- **Por qué:** En la diapositiva del caso 1 decía «Al cliente le faltaba el "casi"», y era al revés: a la cita de la IA le faltaba esa palabra, el cliente sí la dijo. El título de la diapositiva 3 se montaba sobre las tarjetas. Lo corregí en los dos casos.
+- **Verificación:** Un programa revisó los 79 enlaces del informe contra el repositorio (archivos, carpetas y commits), y ninguno quedó roto. Volví a correr cada cifra: `pytest` (72 pruebas), la cobertura con pytest-cov (100 % en `sugerido.py` y `cli.py`; `__main__.py` queda en 0 % porque solo llama a `cli.main`), `ruff check .`, `pip-audit`, `verificar_citas.py` (2 y 0) y `revisar_diagrama.py` (8, 7 y 0). La tabla de errores sembrados la copié de `registro_pruebas.md`, sin recalcularla con otra versión.
+- **Commit relacionado:** el de la entrega final
+
 ## Resumen
 
-| Decisión | Semana 5 | Semana 6 | Semana 7 | Total |
-|---|---|---|---|---|
-| Aceptadas | 3 | 4 | 2 | 9 |
-| Aceptadas con cambios | 1 | 2 | 3 | 6 |
-| Rechazadas | 1 | 0 | 0 | 1 |
+| Decisión | Semana 5 | Semana 6 | Semana 7 | Final | Total |
+|---|---|---|---|---|---|
+| Aceptadas | 3 | 4 | 2 | 0 | 9 |
+| Aceptadas con cambios | 1 | 2 | 3 | 1 | 7 |
+| Rechazadas | 1 | 0 | 0 | 0 | 1 |
 
 ## Errores que atraparon las pruebas
 
