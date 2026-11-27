@@ -6,6 +6,11 @@ ERROR_HISTORIAL = "El historial debe ser una lista"
 ERROR_VISITA = "Cada visita debe ser un diccionario"
 
 
+def normalizar_codigo(sku: str) -> str:
+    """Devuelve el código sin espacios y en mayúsculas: " a01 " -> "A01"."""
+    return sku.strip().upper()
+
+
 def _validar_visita(visita: dict) -> None:
     """Revisa que la visita tenga códigos de producto y cantidades válidos.
 
@@ -17,7 +22,7 @@ def _validar_visita(visita: dict) -> None:
     if not isinstance(visita, dict):
         raise TypeError(ERROR_VISITA)
     for sku, cantidad in visita.items():
-        if not isinstance(sku, str) or not sku.strip():
+        if not isinstance(sku, str) or not normalizar_codigo(sku):
             raise ValueError(f"Producto no válido: {sku!r}")
         # bool es un tipo de int en Python, por eso se compara el tipo exacto.
         if type(cantidad) is not int or cantidad < 0:
@@ -55,8 +60,7 @@ def sugerir_pedido(historial: list[dict[str, int]]) -> dict[str, int] | None:
     for visita in ultimas:
         _validar_visita(visita)
         for sku, cantidad in visita.items():
-            # " a01 " y "A01" son el mismo producto.
-            totales[sku.strip().upper()] += cantidad
+            totales[normalizar_codigo(sku)] += cantidad
     visitas = len(ultimas)
     # División entera redondeando hacia arriba, sin pasar por decimales (float).
     return {
